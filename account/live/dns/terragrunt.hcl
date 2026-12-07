@@ -17,15 +17,3 @@ inputs = {
   caa_issuers  = ["amazon.com", "letsencrypt.org"]
 }
 
-# ONE-TIME: adopt the zone created by the domain registration.
-# Remove this block after the first successful apply.
-generate "import" {
-  path      = "import.tf"
-  if_exists = "overwrite_terragrunt"
-  contents  = <<-IMPORT
-    import {
-      to = aws_route53_zone.this
-      id = "Z00195133PA8I0CV4SX6"
-    }
-  IMPORT
-}
