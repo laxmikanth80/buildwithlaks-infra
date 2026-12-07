@@ -1,0 +1,13 @@
+# Terraform / Terragrunt
+.terraform/
+.terragrunt-cache/
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfvars
+*.tfplan
+# Ansible
+*.retry
+.vault_pass*
+# OS
+.DS_Store
