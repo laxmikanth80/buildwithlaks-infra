@@ -6,7 +6,7 @@ resource "aws_acm_certificate" "site" {
   validation_method         = "DNS"
 
   lifecycle {
-    create_before_destroy = true   # if it must be replaced: new cert first, then swap, then delete old
+    create_before_destroy = true # if it must be replaced: new cert first, then swap, then delete old
   }
 }
 
