@@ -24,9 +24,9 @@ Each project has its own `root.hcl` and state prefix, so it can be built and des
 
 | Check | Grade |
 |---|---|
-| SSL Labs | _fill in_ |
-| securityheaders.com | _fill in_ |
-| Mozilla Observatory | _fill in_ |
+| SSL Labs | A+ |
+| securityheaders.com | A+ |
+| Mozilla Observatory | A+ |
 
 ## Usage
 ```bash
