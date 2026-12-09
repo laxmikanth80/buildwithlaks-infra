@@ -22,10 +22,12 @@ data "aws_iam_policy_document" "trust" {
     }
 
     # THE important line: only this repo, only this branch. Exact match, no wildcards.
+    # GitHub's immutable sub includes numeric owner/repo IDs, so a re-created
+    # account or repo with the same NAME can never match.
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repo}:ref:refs/heads/${var.github_branch}"]
+      values   = ["repo:${var.github_repo_subject}:ref:refs/heads/${var.github_branch}"]
     }
   }
 }

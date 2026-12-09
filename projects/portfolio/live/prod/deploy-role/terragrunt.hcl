@@ -20,9 +20,11 @@ dependency "site" {
 }
 
 inputs = {
-  role_name        = "portfolio-site-deploy"
-  github_repo      = "laxmikanth80/buildwithlaks"
-  github_branch    = "main"
-  bucket_arn       = dependency.site.outputs.bucket_arn
-  distribution_arn = dependency.site.outputs.distribution_arn
+  role_name   = "portfolio-site-deploy"
+  github_repo = "laxmikanth80/buildwithlaks"
+  # From: gh api repos/laxmikanth80/buildwithlaks/actions/oidc/customization/sub
+  github_repo_subject = "laxmikanth80@40916813/buildwithlaks@1483691063"
+  github_branch       = "main"
+  bucket_arn          = dependency.site.outputs.bucket_arn
+  distribution_arn    = dependency.site.outputs.distribution_arn
 }

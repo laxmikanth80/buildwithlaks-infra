@@ -22,3 +22,8 @@ variable "distribution_arn" {
   description = "CloudFront distribution the role may invalidate"
   type        = string
 }
+
+variable "github_repo_subject" {
+  description = "Repo as it appears in GitHub's immutable OIDC sub claim: owner@ownerId/repo@repoId"
+  type        = string
+}
