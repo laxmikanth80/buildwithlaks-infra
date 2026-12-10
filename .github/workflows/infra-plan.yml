@@ -1,0 +1,67 @@
+name: infra-plan
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  id-token: write        # OIDC token for AWS
+  contents: read
+  pull-requests: write   # post the plan comment
+
+concurrency:             # a new push cancels the older plan of the same PR
+  group: infra-plan-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  TG_VERSION: 1.2.4
+  AWS_REGION: us-east-1
+  GH_REPO: ${{ github.repository }}
+  GH_TOKEN: ${{ github.token }}
+  PR: ${{ github.event.pull_request.number }}
+  OUT: ${{ github.workspace }}/../plan-out
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read Terraform version
+        id: tf
+        run: echo "version=$(cat .terraform-version)" >> "$GITHUB_OUTPUT"
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ${{ steps.tf.outputs.version }}
+          terraform_wrapper: false
+
+      - name: Install Terragrunt (checksum verified)
+        run: |
+          base="https://github.com/gruntwork-io/terragrunt/releases/download/v${TG_VERSION}"
+          cd "$RUNNER_TEMP"
+          curl -sSfL -O "$base/terragrunt_linux_amd64" -O "$base/SHA256SUMS"
+          grep ' terragrunt_linux_amd64$' SHA256SUMS | sha256sum -c -
+          sudo install terragrunt_linux_amd64 /usr/local/bin/terragrunt
+          terragrunt --version
+
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_PLAN_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Terragrunt plan
+        run: bash .github/scripts/plan.sh
+
+      - name: Post plan comment (update in place)
+        if: ${{ !cancelled() }}
+        run: |
+          f="$OUT/comment.md"; [ -f "$f" ] || exit 0
+          id=$(gh api "repos/$GH_REPO/issues/$PR/comments" --paginate \
+                 --jq '.[] | select(.body | startswith("<!-- infra-plan -->")) | .id' | tail -n1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GH_REPO/issues/comments/$id" -F body=@"$f" > /dev/null
+          else
+            gh pr comment "$PR" --body-file "$f"
+          fi
