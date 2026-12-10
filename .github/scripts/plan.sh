@@ -13,12 +13,7 @@ ACCT=$(aws sts get-caller-identity --query Account --output text) || exit 1
 redact() { sed "s/$ACCT/<ACCOUNT_ID>/g"; }
 
 # 1. Which areas did the PR touch? Shared files affect everything.
-CHANGED=$(gh pr diff "$PR" --name-only) || exit 1
-if grep -qE '^(common\.hcl|\.terraform-version|\.github/)' <<<"$CHANGED"; then
-  AREAS=$(echo account; ls -d projects/*/ | sed 's#/$##')
-else
-  AREAS=$(grep -oE '^(account|projects/[^/]+)/' <<<"$CHANGED" | sed 's#/$##' | sort -u)
-fi
+AREAS=$(gh pr diff "$PR" --name-only | bash .github/scripts/changed-areas.sh) || exit 1
 
 # 2. Units = folders under <area>/live that contain a terragrunt.hcl
 UNITS=$(for a in $AREAS; do

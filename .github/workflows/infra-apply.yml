@@ -1,0 +1,41 @@
+name: infra-apply
+
+on:
+  push:
+    branches: [main]
+    paths:                 # only infra changes; a workflow-only change needs no apply
+      - 'account/**'
+      - 'projects/**'
+      - 'common.hcl'
+      - '.terraform-version'
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:               # one apply at a time; never cancel an apply halfway
+  group: infra-apply
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    environment: production   # ← waits for your approval; main only; unlocks AWS_APPLY_ROLE_ARN
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0       # need history to diff BEFORE..AFTER
+
+      - uses: ./.github/actions/setup-iac-tools
+
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_APPLY_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: Terragrunt apply
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: bash .github/scripts/apply.sh
