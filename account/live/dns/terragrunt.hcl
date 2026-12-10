@@ -13,7 +13,7 @@ terraform {
 
 inputs = {
   domain       = local.common.domain
-  zone_comment = "HostedZone created by Route53 Registrar"
+  zone_comment = "buildwithlaks.com - managed by Terragrunt (buildwithlaks-infra)"
   caa_issuers  = ["amazon.com", "letsencrypt.org"]
 }
 
