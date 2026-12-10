@@ -1,0 +1,28 @@
+name: setup-iac-tools
+description: Install Terraform (version from .terraform-version) and Terragrunt (checksum verified)
+inputs:
+  terragrunt-version:
+    description: Terragrunt version to install
+    default: "1.2.4"
+runs:
+  using: composite
+  steps:
+    - id: tf
+      shell: bash
+      run: echo "version=$(cat .terraform-version)" >> "$GITHUB_OUTPUT"
+
+    - uses: hashicorp/setup-terraform@v4
+      with:
+        terraform_version: ${{ steps.tf.outputs.version }}
+        terraform_wrapper: false
+
+    - shell: bash
+      env:
+        TG_VERSION: ${{ inputs.terragrunt-version }}
+      run: |
+        base="https://github.com/gruntwork-io/terragrunt/releases/download/v${TG_VERSION}"
+        cd "$RUNNER_TEMP"
+        curl -sSfL -O "$base/terragrunt_linux_amd64" -O "$base/SHA256SUMS"
+        grep ' terragrunt_linux_amd64$' SHA256SUMS | sha256sum -c -
+        sudo install terragrunt_linux_amd64 /usr/local/bin/terragrunt
+        terragrunt --version
