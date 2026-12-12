@@ -38,4 +38,10 @@ jobs:
         env:
           BEFORE: ${{ github.event.before }}
           AFTER: ${{ github.sha }}
+          AREAS_FILE: ${{ runner.temp }}/applied-areas
         run: bash .github/scripts/apply.sh
+
+      - name: Verify AWS matches the code
+        env:
+          AREAS_FILE: ${{ runner.temp }}/applied-areas
+        run: bash .github/scripts/verify.sh
