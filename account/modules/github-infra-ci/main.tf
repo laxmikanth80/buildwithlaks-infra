@@ -102,3 +102,21 @@ resource "aws_iam_role_policy_attachment" "apply_admin" {
   role       = aws_iam_role.apply.name
   policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
 }
+
+# ── AI plan review (CI-6): the plan role may invoke only the listed Bedrock models ──
+data "aws_region" "current" {}
+
+data "aws_iam_policy_document" "plan_ai_review" {
+  statement {
+    sid       = "InvokeReviewModelOnly"
+    actions   = ["bedrock:InvokeModel"]   # Converse API uses this permission
+    resources = [for id in var.ai_review_model_ids :
+      "arn:aws:bedrock:${data.aws_region.current.region}::foundation-model/${id}"]
+  }
+}
+
+resource "aws_iam_role_policy" "plan_ai_review" {
+  name   = "ai-plan-review-bedrock"
+  role   = aws_iam_role.plan.id
+  policy = data.aws_iam_policy_document.plan_ai_review.json
+}
