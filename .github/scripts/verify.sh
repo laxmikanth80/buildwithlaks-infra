@@ -7,7 +7,7 @@ set -uo pipefail
 : "${AREAS_FILE:?}"
 export TG_NON_INTERACTIVE=true TF_IN_AUTOMATION=1 TG_NO_COLOR=true
 status=0
-report() { echo "$1"; echo "$1" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
+report() { echo "$1"; echo "$1" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; echo "$1" >> "${VERIFY_REPORT:-/dev/null}"; }
 
 report "### Post-apply verification"
 for a in $(cat "$AREAS_FILE"); do
