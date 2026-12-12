@@ -1,0 +1,47 @@
+name: ai-review-eval
+
+on:
+  pull_request:
+    branches: [main]
+    paths:                    # only when the reviewer or its test cases change
+      - '.github/scripts/ai_review.py'
+      - '.github/scripts/eval_ai_review.py'
+      - '.github/evals/**'
+
+permissions:
+  id-token: write             # OIDC → plan role (it may call Bedrock)
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ai-review-eval-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  AWS_REGION: us-east-1
+  GH_REPO: ${{ github.repository }}
+  GH_TOKEN: ${{ github.token }}
+  PR: ${{ github.event.pull_request.number }}
+  OUT: ${{ github.workspace }}/../eval-out
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_PLAN_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Run the AI reviewer eval
+        env:
+          AI_REVIEW_MODEL: amazon.nova-micro-v1:0
+        run: |
+          mkdir -p "$OUT"
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q 'boto3>=1.35,<2'
+          "$RUNNER_TEMP/venv/bin/python" .github/scripts/eval_ai_review.py
+          bash .github/scripts/post-comment.sh "<!-- ai-review-eval -->" "$OUT/ai-eval.md"
