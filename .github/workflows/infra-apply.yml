@@ -12,6 +12,7 @@ on:
 permissions:
   id-token: write
   contents: read
+  pull-requests: write     # post the result on the merged PR
 
 concurrency:               # one apply at a time; never cancel an apply halfway
   group: infra-apply
@@ -44,4 +45,16 @@ jobs:
       - name: Verify AWS matches the code
         env:
           AREAS_FILE: ${{ runner.temp }}/applied-areas
+          VERIFY_REPORT: ${{ runner.temp }}/verify-report.md
         run: bash .github/scripts/verify.sh
+
+      - name: Comment result on the merged PR
+        if: ${{ !cancelled() }}            # also report failures
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+          RESULT: ${{ job.status }}        # "success" or "failure" so far
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          VERIFY_REPORT: ${{ runner.temp }}/verify-report.md
+        run: bash .github/scripts/apply-comment.sh
