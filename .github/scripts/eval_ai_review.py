@@ -41,7 +41,7 @@ def main():
     rows, passed, tokens_in, tokens_out = [], 0, 0, 0
     for case in cases:
         try:
-            review, usage = ai_review.ask_model(json.dumps(case["changes"], indent=1))
+            review, usage = ai_review.review(case["changes"])
             tokens_in += usage.get("inputTokens", 0)
             tokens_out += usage.get("outputTokens", 0)
             risk, problems = grade(case, review)
