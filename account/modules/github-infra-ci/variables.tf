@@ -12,3 +12,9 @@ variable "state_bucket" {
   description = "Terraform state bucket (plan role needs to write lock files there)"
   type        = string
 }
+
+variable "ai_review_model_ids" {
+  description = "Bedrock foundation model IDs the plan role may invoke for the AI plan review"
+  type        = list(string)
+  default     = ["amazon.nova-micro-v1:0"]
+}
