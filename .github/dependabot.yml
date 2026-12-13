@@ -1,0 +1,24 @@
+# Keeps pinned dependencies current. Each update arrives as a PR and goes through
+# the same checks, plan and (for boto3) AI eval as any other change.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories: ["/", "/.github/actions/*"]   # workflows + the composite action
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7        # skip releases younger than a week: most hijacked releases are pulled by then
+    groups:
+      actions:
+        patterns: ["*"]      # one PR for all action updates
+    commit-message:
+      prefix: "deps(actions)"
+
+  - package-ecosystem: pip
+    directory: /.github/scripts
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "deps(pip)"
