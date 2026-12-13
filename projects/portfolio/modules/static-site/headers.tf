@@ -1,5 +1,6 @@
 # Security headers stamped on every response at the edge.
 resource "aws_cloudfront_response_headers_policy" "security" {
+  #checkov:skip=CKV_AWS_259:HSTS is on (1y, subdomains); preload left off on purpose because it is hard to undo
   name    = "${replace(var.domain, ".", "-")}-security-headers"
   comment = "Security headers for ${var.domain}"
 

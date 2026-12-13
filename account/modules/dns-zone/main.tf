@@ -1,6 +1,8 @@
 # The hosted zone Route 53 created when the domain was registered.
 # Adopted with an import block, never created by Terraform.
 resource "aws_route53_zone" "this" {
+  #checkov:skip=CKV2_AWS_38:DNSSEC is in the backlog (KMS key + DS record at the registrar)
+  #checkov:skip=CKV2_AWS_39:Query logging costs CloudWatch ingestion; low value for a portfolio
   name    = var.domain
   comment = var.zone_comment
 

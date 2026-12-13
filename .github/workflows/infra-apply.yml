@@ -24,13 +24,14 @@ jobs:
     environment: production   # ← waits for your approval; main only; unlocks AWS_APPLY_ROLE_ARN
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false   # no step needs the token in .git/config
           fetch-depth: 0       # need history to diff BEFORE..AFTER
 
       - uses: ./.github/actions/setup-iac-tools
 
-      - uses: aws-actions/configure-aws-credentials@v6
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           role-to-assume: ${{ secrets.AWS_APPLY_ROLE_ARN }}
           aws-region: us-east-1

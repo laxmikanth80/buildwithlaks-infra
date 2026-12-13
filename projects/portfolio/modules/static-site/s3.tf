@@ -2,6 +2,12 @@ data "aws_caller_identity" "current" {}
 
 # Private bucket holding the site files. Only CloudFront can read it.
 resource "aws_s3_bucket" "site" {
+  #checkov:skip=CKV_AWS_21:Git is the version history; every deploy rebuilds the files
+  #checkov:skip=CKV2_AWS_61:No versions or logs to expire; the bucket holds only the current site
+  #checkov:skip=CKV_AWS_18:Only CloudFront reads this bucket; access logging belongs on CloudFront (P1)
+  #checkov:skip=CKV_AWS_145:SSE-S3 on purpose; KMS would need key grants for CloudFront and adds cost
+  #checkov:skip=CKV_AWS_144:Content is rebuilt from Git; cross-region replication not worth it for a portfolio
+  #checkov:skip=CKV2_AWS_62:Nothing consumes bucket events
   # Names are global across all AWS customers: add the account ID.
   # Dashes, not dots: dots in bucket names break HTTPS certificate matching.
   bucket = "${replace(var.domain, ".", "-")}-site-${data.aws_caller_identity.current.account_id}"
