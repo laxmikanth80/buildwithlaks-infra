@@ -13,6 +13,7 @@ data "aws_cloudfront_cache_policy" "optimized" {
 }
 
 resource "aws_cloudfront_distribution" "site" {
+  #checkov:skip=CKV2_AWS_47:No WAF (see CKV_AWS_68) and no Java backend
   #checkov:skip=CKV_AWS_86:Access logging deferred to P1 observability (needs log bucket + lifecycle)
   #checkov:skip=CKV_AWS_68:Static site with no forms/API; WAF (~$5+/mo) not justified on a $50 budget
   #checkov:skip=CKV_AWS_310:Single S3 origin (99.99% available); cross-region failover not worth it for a portfolio
