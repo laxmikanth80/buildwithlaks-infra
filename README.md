@@ -1,5 +1,7 @@
 # buildwithlaks-infra
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/laxmikanth80/buildwithlaks-infra/badge)](https://scorecard.dev/viewer/?uri=github.com/laxmikanth80/buildwithlaks-infra)
+
 Terraform + Terragrunt (and Ansible) for all [buildwithlaks.com](https://buildwithlaks.com) projects.
 
 ## Layout
