@@ -5,7 +5,7 @@ resource "aws_route53_zone" "this" {
   comment = var.zone_comment
 
   lifecycle {
-    prevent_destroy = true   # new zone = new name servers = domain offline
+    prevent_destroy = true # new zone = new name servers = domain offline
   }
 }
 

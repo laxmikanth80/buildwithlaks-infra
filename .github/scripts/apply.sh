@@ -11,11 +11,13 @@ ACCT=$(aws sts get-caller-identity --query Account --output text)
 [ -n "${GITHUB_ACTIONS:-}" ] && echo "::add-mask::$ACCT"
 
 AREAS=$(git diff --name-only "$BEFORE" "$AFTER" | bash .github/scripts/changed-areas.sh)
-echo "Areas to apply: $(echo $AREAS)"
+echo "Areas to apply: ${AREAS//$'\n'/ }"
 : > "$AREAS_FILE"
 
 for a in $AREAS; do
-  if ! find "$a/live" -name terragrunt.hcl -not -path '*/.terragrunt-cache/*' 2>/dev/null | grep -q .; then
+  # grep reads from process substitution, not a pipe: with pipefail, `find | grep -q` can
+  # fail at random (grep exits early, find gets SIGPIPE) and wrongly skip the area.
+  if ! grep -q . < <(find "$a/live" -name terragrunt.hcl -not -path '*/.terragrunt-cache/*' 2>/dev/null); then
     echo "skip $a (no units)"; continue
   fi
   echo "::group::apply $a"
