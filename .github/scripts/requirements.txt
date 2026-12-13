@@ -1,0 +1,3 @@
+# Python deps for the AI review scripts. Pinned so builds are reproducible;
+# Trivy scans this file for CVEs and Dependabot keeps it up to date.
+boto3==1.44.23

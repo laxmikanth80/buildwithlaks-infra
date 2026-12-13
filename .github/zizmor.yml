@@ -1,0 +1,5 @@
+# zizmor config. self-repository suggests the newer `$/...` local-action syntax;
+# skipped until actionlint (our QC-1 gate) supports it.
+rules:
+  self-repository:
+    disable: true

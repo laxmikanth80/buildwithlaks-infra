@@ -99,6 +99,7 @@ resource "aws_iam_role" "apply" {
 # Terraform manages IAM, CloudFront, DNS, later EKS: it needs broad rights.
 # Protection = the trust policy above + the environment's approval rule.
 resource "aws_iam_role_policy_attachment" "apply_admin" {
+  #checkov:skip=CKV_AWS_274:Apply role manages IAM/DNS/CloudFront; only main + production approval can assume it. Backlog: least privilege via IAM Access Analyzer
   role       = aws_iam_role.apply.name
   policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
 }

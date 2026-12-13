@@ -7,6 +7,7 @@ on:
       - '.github/scripts/ai_review.py'
       - '.github/scripts/eval_ai_review.py'
       - '.github/evals/**'
+      - '.github/scripts/requirements.txt'   # a boto3 bump re-runs the eval
 
 permissions:
   id-token: write             # OIDC → plan role (it may call Bedrock)
@@ -29,9 +30,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false   # no step needs the token in .git/config
 
-      - uses: aws-actions/configure-aws-credentials@v6
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           role-to-assume: ${{ secrets.AWS_PLAN_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
@@ -42,6 +45,6 @@ jobs:
         run: |
           mkdir -p "$OUT"
           python3 -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/pip" install -q 'boto3>=1.35,<2'
+          "$RUNNER_TEMP/venv/bin/pip" install -q -r .github/scripts/requirements.txt
           "$RUNNER_TEMP/venv/bin/python" .github/scripts/eval_ai_review.py
           bash .github/scripts/post-comment.sh "<!-- ai-review-eval -->" "$OUT/ai-eval.md"
