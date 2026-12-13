@@ -108,10 +108,10 @@ data "aws_region" "current" {}
 
 data "aws_iam_policy_document" "plan_ai_review" {
   statement {
-    sid       = "InvokeReviewModelOnly"
-    actions   = ["bedrock:InvokeModel"]   # Converse API uses this permission
+    sid     = "InvokeReviewModelOnly"
+    actions = ["bedrock:InvokeModel"] # Converse API uses this permission
     resources = [for id in var.ai_review_model_ids :
-      "arn:aws:bedrock:${data.aws_region.current.region}::foundation-model/${id}"]
+    "arn:aws:bedrock:${data.aws_region.current.region}::foundation-model/${id}"]
   }
 }
 

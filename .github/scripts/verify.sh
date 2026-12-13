@@ -10,10 +10,11 @@ status=0
 report() { echo "$1"; echo "$1" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; echo "$1" >> "${VERIFY_REPORT:-/dev/null}"; }
 
 report "### Post-apply verification"
-for a in $(cat "$AREAS_FILE"); do
-  for u in $(find "$a/live" -name terragrunt.hcl -not -path '*/.terragrunt-cache/*' | xargs -n1 dirname | sort); do
+while read -r a; do
+  while read -r u; do
     echo "::group::verify $u"
-    (cd "$u" && terragrunt run -- plan -input=false -no-color -detailed-exitcode)
+    # </dev/null: terragrunt must not read the loop's stdin, or it would swallow the remaining units
+    (cd "$u" && terragrunt run -- plan -input=false -no-color -detailed-exitcode) </dev/null
     rc=$?
     echo "::endgroup::"
     case $rc in
@@ -21,8 +22,8 @@ for a in $(cat "$AREAS_FILE"); do
       2) report "- ❌ \`$u\`: differences remain after apply"; status=1 ;;
       *) report "- ❌ \`$u\`: verification plan failed (exit $rc)"; status=1 ;;
     esac
-  done
-done
+  done < <(find "$a/live" -name terragrunt.hcl -not -path '*/.terragrunt-cache/*' -exec dirname {} \; | sort)
+done < "$AREAS_FILE"
 
 check() {  # url expected_http_status — retries because CloudFront changes take minutes
   local got=""

@@ -1,0 +1,73 @@
+name: infra-checks
+
+# Fast static checks on every PR. No AWS access needed.
+# No paths filter: `checks` is a required status check, so it must run on every PR.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: infra-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  TFLINT_VERSION: v0.66.0
+  ACTIONLINT_VERSION: "1.7.12"
+  GITLEAKS_VERSION: "8.30.1"
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # gitleaks scans every commit in the PR
+
+      - uses: ./.github/actions/setup-iac-tools
+
+      - name: Install TFLint, actionlint, gitleaks (checksum-verified)
+        run: |
+          bash .github/scripts/install-release.sh terraform-linters/tflint "$TFLINT_VERSION" \
+            tflint_linux_amd64.zip checksums.txt tflint
+          bash .github/scripts/install-release.sh rhysd/actionlint "v$ACTIONLINT_VERSION" \
+            "actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" "actionlint_${ACTIONLINT_VERSION}_checksums.txt" actionlint
+          bash .github/scripts/install-release.sh gitleaks/gitleaks "v$GITLEAKS_VERSION" \
+            "gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" "gitleaks_${GITLEAKS_VERSION}_checksums.txt" gitleaks
+
+      - name: Format (terraform fmt, terragrunt hcl fmt)
+        if: ${{ !cancelled() }}
+        run: |
+          terraform fmt -check -recursive -diff account projects
+          terragrunt hcl fmt --check --diff
+
+      - name: TFLint
+        if: ${{ !cancelled() }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}   # avoids GitHub API rate limits when downloading the AWS plugin
+        run: |
+          tflint --init
+          for d in account/modules/* projects/*/modules/*; do
+            echo "::group::tflint $d"
+            tflint --chdir="$d" --config="$PWD/.tflint.hcl" --format=compact
+            echo "::endgroup::"
+          done
+
+      - name: ShellCheck
+        if: ${{ !cancelled() }}
+        run: shellcheck .github/scripts/*.sh
+
+      - name: actionlint
+        if: ${{ !cancelled() }}
+        run: actionlint
+
+      - name: gitleaks (commits in this PR)
+        if: ${{ !cancelled() }}
+        env:   # via env, never ${{ }} inside run: (avoids script injection; zizmor checks this in QC-2)
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: gitleaks git --redact -v --log-opts="$BASE..$HEAD" .
