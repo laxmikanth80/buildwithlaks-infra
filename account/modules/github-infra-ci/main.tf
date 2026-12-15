@@ -51,11 +51,18 @@ data "aws_iam_policy_document" "plan_extra" {
   }
 
   # PR code is untrusted: never let it read secret VALUES.
-  # Revisit when Terraform starts managing SSM parameters (P1).
+  # Exception: AWS's own public parameters (/aws/service/..., no account in the ARN),
+  # e.g. the EKS-optimized AMI version a node group plan must read. Not secrets.
   statement {
-    sid       = "NoSecretValues"
+    sid           = "NoSecretValuesSSM"
+    effect        = "Deny"
+    actions       = ["ssm:GetParameter", "ssm:GetParameters", "ssm:GetParametersByPath"]
+    not_resources = ["arn:aws:ssm:*::parameter/aws/service/*"]
+  }
+  statement {
+    sid       = "NoSecretValuesSecretsManager"
     effect    = "Deny"
-    actions   = ["ssm:GetParameter", "ssm:GetParameters", "ssm:GetParametersByPath", "secretsmanager:GetSecretValue"]
+    actions   = ["secretsmanager:GetSecretValue"]
     resources = ["*"]
   }
 }
