@@ -11,7 +11,9 @@ terraform {
 # rebuilding every image at every session start.
 inputs = {
   name_prefix  = "adp"                # repos become adp/<name>
-  repositories = ["session-operator"] # add pulse-*, opspilot-* here in later milestones
+  # Images and Helm charts (OCI artifacts) share the module: same lifecycle, scan,
+  # encryption and push role. Charts live under charts/ so names never clash with images.
+  repositories = ["session-operator", "charts/session-operator"]
 
   push_role_name = "adp-image-push"
   # The APP repo (buildwithlaks), not this infra repo: that's where images are built.
