@@ -10,7 +10,7 @@ terraform {
 # starts, so the nodes have something to pull. A per-session registry would mean
 # rebuilding every image at every session start.
 inputs = {
-  name_prefix  = "adp"                # repos become adp/<name>
+  name_prefix = "adp" # repos become adp/<name>
   # Images and Helm charts (OCI artifacts) share the module: same lifecycle, scan,
   # encryption and push role. Charts live under charts/ so names never clash with images.
   repositories = ["session-operator", "charts/session-operator"]
