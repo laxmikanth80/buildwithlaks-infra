@@ -1,0 +1,2 @@
+# plan.sh: PR dry runs only `validate` this unit. A plan needs a live EKS cluster
+# (helm/kubectl providers connect to it), which exists only during a session.

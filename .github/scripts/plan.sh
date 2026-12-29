@@ -58,7 +58,15 @@ done
 for u in $SESSION_UNITS; do
   name=$(tr / _ <<<"$u")
   echo "::group::dry-run $u"
-  if (cd "$u" && terragrunt run --tf-forward-stdout -- plan -input=false -no-color -lock=false) > "$TMP/$name.log" 2>&1; then
+  if [ -f "$u/.ci-validate-only" ]; then
+    # Needs a live cluster to plan (see the marker file): check syntax, types, references.
+    if (cd "$u" && terragrunt run --tf-forward-stdout -- validate -no-color) > "$TMP/$name.log" 2>&1; then
+      result="🧪 validate ok (plan needs a live cluster: planned when a session starts)"
+    else
+      status=1; result="❌ validate failed"
+      DETAILS+=$'\n<details><summary>'"$u — $result"$'</summary>\n\n```\n'"$(redact < "$TMP/$name.log" | tail -n 60)"$'\n```\n</details>\n'
+    fi
+  elif (cd "$u" && terragrunt run --tf-forward-stdout -- plan -input=false -no-color -lock=false) > "$TMP/$name.log" 2>&1; then
     counts=$(grep -oE 'Plan: [0-9]+ to add, [0-9]+ to change, [0-9]+ to destroy' "$TMP/$name.log" | tail -n1 | tr -dc '0-9 ' | awk '{print "+"$1" ~"$2" -"$3}')
     result="🧪 dry run ${counts:-ok} (session: applied only when a session starts)"
   else
